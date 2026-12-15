@@ -1,0 +1,30 @@
+{
+  "data": "",
+  "contoh": "03_40",
+  "ablation": "",
+  "H1": "",
+  "H2": "",
+  "H3": "",
+  "kasus": [
+    {
+      "id": "",
+      "metode": "",
+      "penyebab": "",
+      "perbaikan": ""
+    },
+    {
+      "id": "",
+      "metode": "",
+      "penyebab": "",
+      "perbaikan": ""
+    },
+    {
+      "id": "",
+      "metode": "",
+      "penyebab": "",
+      "perbaikan": ""
+    }
+  ],
+  "revisi_ai": "PowerPoint gagal membuka keluaran awal. Codex memperbaiki master, lalu menguji ulang pembukaan PPTX dan ekspor PDF 14 halaman.",
+  "kesimpulan": ""
+}
