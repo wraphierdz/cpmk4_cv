@@ -1,114 +1,93 @@
-# CPMK 4 Visi Komputer · Image Inpainting
+# Image Inpainting · CPMK 4 Visi Komputer
 
 **Wijdan Razefi Al Hawwari · 5054241044 · EA234503 · ITS**
 
-Tujuan eksperimen adalah memulihkan bagian foto yang sengaja dihilangkan, lalu mengukur kemiripan dengan foto asli dan meminta responden memilih hasil yang paling realistis.
+[Notebook lengkap](CPMK4_5054241044.ipynb) · [Presentasi](presentasi/CPMK4_5054241044.pptx) · [PDF](presentasi/CPMK4_5054241044.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Panduan video](DEMO.md)
 
-| Digit | Aturan | Implementasi |
-|---|---|---|
-| D1 = 4 | Genap, Track I | OpenCV Telea dan Big-LaMa pralatih |
-| D2 = 4 | 4 mod 3 = 1 | Model deep inpainting kedua, MI-GAN pralatih |
-| D3 = 0 | 0 mod 3 = 0 | Mask persegi dengan luas 10%, 25% dan 40% |
+Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Seluruh kode, termasuk demo, pemeriksaan data, pengunduhan model, eksperimen, pengujian, survei dan pembuatan presentasi, ada dalam **satu notebook**.
 
-**Status awal** — kode diuji secara teknis. Data personal, penilaian responden, hasil eksperimen, analisis mandiri dan video belum tersedia. Draf [PPTX](presentasi/CPMK4_5054241044.pptx) dan [PDF](presentasi/CPMK4_5054241044.pdf) berisi 14 slide.
+## Coba demo dari kernel baru
 
-## 1. Siapkan foto dan izin
+1. Buka folder repo di VS Code dengan ekstensi Python dan Jupyter. Buka [CPMK4_5054241044.ipynb](CPMK4_5054241044.ipynb) dan pilih interpreter `.venv` sebagai kernel. Untuk instalasi baru, ikuti bagian instalasi di bawah.
+2. Di awal **sel kode pertama, Demonstrasi mandiri**, ubah `FOTO` ke path foto JPG, PNG atau HEIC. Biarkan `MASK = None` agar program membuat lubang persegi tengah. Contoh bawaan memakai foto pagar dari repo.
+3. Tekan **Shift + Enter** di sel itu saja. Sel ini bisa dijalankan langsung sesudah *Restart Kernel*. Pengunduhan pertama memerlukan koneksi internet untuk LaMa dan MI-GAN. Telea bisa dicoba tanpa bobot.
+4. Lihat perbandingan dan zoom di bawah sel. Folder `demo/` menyimpan mask, masukan berlubang, hasil tiap metode dalam ukuran asli dan `grid.png`. Kotak kuning hanya ada di grid. Semua piksel di luar mask dipertahankan.
 
-Baca [panduan foto](FOTO.md). Ambil minimal 10 foto utuh dan 10 frame bukti berisi kertas NRP serta tanggal. Simpan file asli dan EXIF di `data/raw/`. Gunakan `01.jpg` dan `01_nrp.jpg` sampai `10.jpg` dan `10_nrp.jpg`. File eksternal berawalan `ext_` diabaikan. Data wajib harus dipotret sendiri. Pastikan foto 01 dan 02 bertekstur, serta foto 03 memuat garis atau tepi yang melintasi tengah.
+Contoh pengaturan di awal sel demo
 
-**Pernyataan izin foto** — belum ada foto personal di repo saat draf dibuat. Setelah memeriksa semua foto dan frame, ganti paragraf ini dengan pernyataan yang benar tentang kepemilikan foto, keberadaan orang lain serta izin untuk penggunaan dan pembagian foto. Jika ada orang tanpa izin, ambil ulang fotonya. Periksa akses repo sebelum menyertakan EXIF dan NRP.
-
-## 2. Siapkan Python 3.12
-
-Di laptop tempat proyek ini disiapkan, dependensi tambahan tersedia di `.venv`. Environment lokal memakai PyTorch CUDA dan OpenCV yang sudah terpasang di komputer. Gunakan PowerShell di direktori repo.
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python run_all.py --check
+```python
+FOTO = r"data/raw/03.jpeg"
+MASK = None
+LUAS = 25
+RADIUS = 3
+METODE = "semua"
+BALIK_MASK = False
+PERANGKAT = "auto"
 ```
 
-Jika aktivasi dibatasi, ganti `python` pada setiap perintah dengan `.\.venv\Scripts\python.exe`. Untuk instalasi baru gunakan environment terpisah dan perintah berikut.
+| Variabel | Cara menggunakannya |
+|---|---|
+| `FOTO` | Path relatif dari root repo atau path absolut, misalnya `r"D:\Demo\foto.jpg"`. |
+| `MASK` | Gunakan path mask grayscale, misalnya `r"D:\Demo\mask.png"`, bila lubang ditentukan sendiri. Ukuran setelah orientasi EXIF harus sama dengan foto. Area putih bernilai hilang. Gunakan PNG hitam-putih agar batas jelas. |
+| `LUAS` | Persen luas bingkai untuk mask otomatis. Coba 10, 25 atau 40. Jika tidak muat pada foto panorama, kecilkan nilai atau berikan mask. |
+| `RADIUS` | Radius tetangga Telea dalam piksel pada skala kerja. Coba 3 dan 9 lalu jalankan ulang sel untuk membandingkan. |
+| `METODE` | Pilih `"semua"`, `"Telea"`, `"LaMa"` atau `"MI-GAN"`. |
+| `BALIK_MASK` | Gunakan `True` bila area hitam pada mask eksternal yang ingin diisi. |
+| `PERANGKAT` | Pilih `"auto"`, `"cuda"` atau `"cpu"`. Telea berjalan pada CPU. |
+
+Demo memakai seluruh bingkai dengan padding simetris pada ukuran kerja 512 × 512. Eksperimen terkontrol memakai potongan tengah persegi. Untuk mereplikasi geometri eksperimen di demo, gunakan `FOTO = r"outputs/03_40/Acuan.png"` dan `MASK = r"outputs/03_40/mask.png"` setelah eksperimen berjalan.
+
+## Instalasi baru
+
+Python 3.12 diuji pada Windows. Jalankan di root repo dari PowerShell. Lewati pembuatan environment jika sudah memakai `.venv` yang disiapkan di laptop proyek.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python download_models.py
-python -m unittest -v
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-Unduhan pertama membutuhkan internet. Direktori `weights/` menyimpan dua model TorchScript dan SqueezeNet untuk LPIPS. SHA-256 diperiksa sebelum pemuatan. Instalasi CPU memadai. Opsi `--device auto` memilih CUDA bila PyTorch mendukungnya. Gunakan `--device cpu` untuk menjalankan seluruh metode di CPU.
+JupyterLab dapat digunakan sebagai alternatif VS Code. Di macOS atau Linux, gunakan `python3.12` untuk membuat environment dan `.venv/bin/python` untuk menjalankan modul. Jalankan kernel dengan direktori kerja di root repo. Model TorchScript dan SqueezeNet LPIPS disimpan di `weights/` setelah validasi SHA-256. Proyek menggunakan inferensi dengan bobot pralatih. Tidak ada pelatihan ulang yang membutuhkan checkpoint optimizer.
 
-## 3. Reproduksi eksperimen
+## Reproduksi semua hasil
 
-Setelah pasangan foto lengkap, jalankan satu perintah berikut untuk menghasilkan semua tabel dan gambar eksperimen.
+Jalankan **Run All** atau gunakan satu perintah berikut. Perintah ini memperbarui output notebook di tempat. Jika memakai terminal dengan environment aktif, ganti path interpreter dengan `python`.
 
 ```powershell
-python run_all.py
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 CPMK4_5054241044.ipynb
 ```
 
-- Program memeriksa pasangan dan tanggal EXIF, menyesuaikan orientasi, memotong persegi tengah dan mengubah ukurannya ke 512 × 512. Hanya salinan yang diproses. Hasil tahap ini menjadi acuan.
-- Mask persegi terpusat memakai sisi `round(512 × √p)` untuk proporsi luas p. Sisi 162, 256, 324 piksel. Semua metode menerima mask identik. Area di dalam mask dinolkan sebelum pemrosesan dan piksel asli di luar mask dipertahankan.
-- Telea menggunakan radius utama 3 px. Ablation pada mask 25% menguji 1, 3, 5 dan 9 px dengan memakai ulang pengukuran radius utama. Sepuluh foto menghasilkan 90 baris utama dan 40 baris ablation.
-- PSNR memakai MSE RGB dengan rentang 255. SSIM memakai peta kesamaan per kanal dengan jendela 7 × 7. LPIPS memakai peta spasial SqueezeNet pada input RGB [−1, 1]. Rata-rata peta dihitung pada piksel mask dan seluruh citra, termasuk batas. Jendela SSIM dan fitur LPIPS dapat memakai konteks di luar mask. PSNR dan SSIM lebih tinggi lebih baik, LPIPS lebih rendah lebih baik.
-- Waktu mencakup pemrosesan metode, transfer tensor dan penyatuan hasil setelah pemanasan, di luar pembacaan berkas, pembuatan mask dan penghitungan metrik. Waktu CPU dan GPU dicatat bersama perangkat. Jangan menganggap perbedaan lintas perangkat sebagai pengaruh arsitektur saja.
-- Seed 1044. Ringkasan menggunakan rerata aritmetika per foto. Waktu akan bervariasi. Perangkat atau versi pustaka berbeda dapat mengubah prediksi sedikit.
+Notebook menggantikan skrip terpisah dari versi awal. Brief menyebut perintah `python run_all.py` secara eksplisit. Versi notebook ini memakai perintah nbconvert di atas untuk tujuan reproduksi yang sama.
 
-| Lokasi di `outputs/` | Isi |
+- D1 = 4 menentukan Track I, D2 = 4 memberi sisa 1 saat dibagi 3 sehingga dipilih model kedua MI-GAN, dan D3 = 0 menentukan tiga mask persegi. Model melihat salinan citra dengan lubang yang sudah dinolkan.
+- Setelah orientasi EXIF dan pemotongan tengah 512², sisi persegi dihitung dengan `round(512 × √p)` untuk proporsi p. Hasilnya 162, 256, dan 324 px. Nilai luas aktual disertakan di CSV.
+- Seed 1044. Tiap kasus menyimpan hasil dan penanda selesai di `outputs/<ID>_<persen>/`. Jika terputus, jalankan ulang dengan `ULANG = False`. Hanya hasil dengan input, konfigurasi dan checksum keluaran yang sesuai yang digunakan kembali. Atur `ULANG = True` di bagian 2 untuk mengambil waktu baru.
+- Metrik PSNR memakai MSE RGB dan rentang 255. SSIM memakai peta per kanal dengan jendela 7 × 7. LPIPS memakai peta SqueezeNet spasial dengan RGB [−1, 1]. Rata-rata dihitung dalam mask dan di seluruh citra. Konteks di luar mask dapat berkontribusi pada jendela dan fitur dekat batas.
+- Setiap foto memiliki bobot sama. Waktu per citra termasuk pemrosesan metode, transfer tensor dan penggabungan hasil setelah pemanasan. Pembacaan file dan evaluasi metrik dikecualikan. Perangkat tercatat di CSV. Waktu dapat bervariasi menurut perangkat dan beban kerja.
+- Sel terakhir menulis ulang PPTX dan PDF di `presentasi/`. Simpan salinan perubahan manual terlebih dahulu. Untuk ekspor PDF gunakan Microsoft PowerPoint desktop pada Windows atau LibreOffice pada sistem lain. Gunakan `EKSPOR_PDF = False` bila hanya membutuhkan PPTX.
+
+## Data dan status pengumpulan
+
+Sebanyak 15 pasang foto pribadi tersimpan di [data/raw](data/raw/). File bernomor merupakan acuan. File dengan akhiran `_nrp` merupakan bukti pendamping dan hanya dipakai untuk dokumentasi. Lihat [pemetaan berkas](data/pasangan.csv), [kolase](hasil/kolase.jpg) dan [inventaris EXIF](hasil/exif.csv). Semua salinan diperiksa terhadap sumber dengan SHA-256. ID 01 dan 02 berisi rumput dan kerikil. Pagar pada 03 melintasi mask besar. ID 12–15 memuat meja serta lemari dengan lampu ruangan dan flash.
+
+**EXIF dan izin.** Ketiga puluh JPEG yang tersedia saat pengujian tidak memuat EXIF. Waktu foto di CSV dibiarkan kosong. Gunakan file asli dari kamera agar memenuhi ketentuan brief. Saat mengganti berkas, pertahankan pasangan ID, perbarui pemetaan sumber beserta hash, jalankan ulang notebook, dan cocokkan kembali lembar survei. Periksa keterbacaan NRP, tanggal, dan kebenaran lokasi. Konfirmasikan izin orang lain yang terlihat sebelum menyertakan pernyataan izin akhir dan membagikan repo.
+
+| Hasil | Isi |
 |---|---|
-| `exif.csv`, `kolase_1.jpg` | Inventaris, hash dan bukti pasangan A/B |
-| `03_40/` dan folder serupa | Acuan, masukan, mask, masing-masing hasil dan `grid.png` dengan zoom batas |
-| `metrik.csv`, `ringkasan.csv` | Enam metrik, waktu dan perangkat per citra serta rerata |
-| `ablation.csv`, `ablation_rerata.csv`, `ablation.png` | Pengaruh radius pada ketiga metrik mask |
-| `survei/R01.html` sampai `R05.html` | Halaman penilaian tanpa nama metode |
-| `kunci.json`, `suara.json` | Urutan metode dan jumlah suara |
+| [Data lengkap](hasil/metrik.csv) dan [rerata](hasil/ringkasan.csv) | 135 rekonstruksi utama, 15 foto × 3 luas mask × 3 metode |
+| [Ablation](hasil/ablation.csv), [rerata](hasil/ablation_rerata.csv) dan [grafik](hasil/ablation.png) | 60 pengukuran Telea pada mask 25%, radius 1, 3, 5, 9. Pengukuran radius 3 digunakan kembali. |
+| [Pasangan pencahayaan](hasil/pencahayaan.csv) | Pengamatan tambahan, rekonstruksi dinilai terhadap acuan dengan pencahayaan yang sama |
+| [Lampiran](hasil/perbandingan.pdf) | 45 kombinasi foto dan mask, grid, zoom serta metrik mask |
+| `outputs/` | PNG lengkap, cache, formulir, kunci pilihan dan rekap suara lokal |
 
-## 4. Kumpulkan pendapat minimal lima orang
+## Survei dan penyelesaian slide
 
-Minta setiap responden berbeda membuka **satu** file HTML berbeda di browser. Halaman dapat dijalankan secara lokal. Responden memilih satu gambar paling realistis per soal dan menekan Simpan jawaban CSV. Hanya hasil rekonstruksi yang ditampilkan. Jangan bagikan kunci. Urutan metode dan urutan soal diacak per responden. Setiap foto muncul sekali dengan rasio bergilir 10%, 25%, 40%. Untuk lebih dari lima responden tentukan jumlahnya sejak awal dengan `python run_all.py --responden 7`, misalnya.
-
-Simpan CSV anonim yang diunduh di `data/suara/` lalu jalankan perintah berikut.
-
-```powershell
-python run_all.py --rekap
-```
-
-Lima responden × sepuluh soal menghasilkan 50 pilihan. Kode mendeteksi ID ganda, jawaban tidak lengkap dan perubahan versi gambar. Selesaikan survei pada hasil inferensi yang sama. Jika mengganti data atau model, pisahkan suara lama dan ulangi survei. Simpan hasil survei dan kuncinya sebagai arsip lokal sebelum menjalankan ulang pada perangkat lain.
-
-## 5. Lengkapi presentasi
-
-Lengkapi [analisis.json](analisis.json) dengan tulisan sendiri. Pertahankan tanda kutip dan struktur JSON.
-
-| Kolom | Isi |
-|---|---|
-| `data`, `contoh` | Deskripsi singkat kondisi sulit dan ID grid, misalnya `03_40` |
-| `ablation` | Interpretasi pribadi berdasarkan grafik |
-| `H1`, `H2`, `H3` | Putusan, bukti numerik dan alasan untuk setiap [hipotesis](HIPOTESIS.md). H2 memakai rata-rata foto 01 dan 02 dari metrik.csv. |
-| `kasus` | Tiga ID kasus berbeda yang benar-benar teramati, metode, penyebab berdasarkan teori dan perbaikan. Lihat grid dan zoom sebelum memilih. |
-| `revisi_ai`, `kesimpulan` | Verifikasi dan revisi nyata, lalu simpulan berdasar data |
-
-Brief meminta mahasiswa menulis sendiri analisis kegagalan serta perbandingan hipotesis dengan hasil. Jangan gunakan AI untuk kedua bagian tersebut. Gunakan kalimat ringkas agar muat di slide dan periksa hasil ekspor.
-
-```powershell
-python presentasi.py
-```
-
-Perintah ini **menimpa** PPTX dan PDF bernama `CPMK4_5054241044` di `presentasi/`. Simpan perubahan manual terpisah. Generator memakai master layout ITS Informatika dari materi 15 dan aset halaman 1, 6, 25 PDF brief sesuai arahan. File `IF_PPT_Template_1` terpisah tidak disertakan. Ekspor PDF memakai PowerPoint desktop di Windows atau LibreOffice di sistem lain. Gunakan `--pptx-only` bila diperlukan. Pastikan semua slide berisi data yang tepat sebelum menyerahkan.
-
-## 6. Demo dan pengumpulan
-
-```powershell
-python run_all.py --image "foto_dosen.jpg" --mask "mask_dosen.png" --radius 3
-python run_all.py --image "foto_dosen.jpg" --mask "mask_dosen.png" --method Telea --radius 9
-```
-
-Putih menandai area hilang. Pakai `--invert` jika terbalik. Resolusi foto dan mask harus sama. Mode demo menerima bentuk mask bebas, mempertahankan rasio sisi dengan padding 512² dan mengembalikan resolusi asli. Hasil tersimpan di `demo/`. Lihat [latihan demo dan video](DEMO.md). Demo langsung berbobot 50%.
-
-- [ ] Foto asli, pasangan bukti, izin, dan akses repo untuk dosen sudah dicek.
-- [ ] Riwayat [hipotesis](HIPOTESIS.md), [logbook minggu 16](LOGBOOK.md) dan [deklarasi AI](AI_DECLARATION.md) lengkap dengan revisi pribadi.
-- [ ] Semua metrik, lima responden atau lebih, tiga kasus gagal, ablation dan pembahasan mandiri masuk slide.
-- [ ] Video maksimal 8 menit menampilkan wajah, suara, rekaman layar dan uraian satu fungsi inti baris per baris.
-- [ ] Periksa [repo Git](https://github.com/wraphierdz/cpmk4_cv) setelah push, tautan video, PPTX dan PDF. Kumpulkan di myITS Classroom paling lambat **23 Desember 2026 pukul 23.59 WIB**.
+1. Gunakan minimal lima responden berbeda. Berikan satu file HTML berbeda dari `outputs/survei/` kepada masing-masing responden. File dapat dibuka offline di browser desktop. Jangan berikan `kunci.json`.
+2. Setiap responden memilih satu hasil paling realistis untuk setiap soal. Urutan soal dan hasil diacak per ID. Terdapat 15 soal, masing-masing lima untuk setiap rasio. Minta responden menekan **Simpan jawaban CSV** di akhir.
+3. Simpan CSV anonim di `data/suara/`. Jalankan kembali sel **Rekap suara** dan sel ekspor pada kernel yang sama, atau jalankan seluruh notebook. Lima responden lengkap memberi 75 pilihan. Duplikasi ID, versi gambar berbeda dan jawaban tidak lengkap akan ditolak.
+4. Simpan kunci dan CSV yang sesuai sebelum mengubah gambar. Jangan mencampur pilihan dari versi survei berbeda. Tidak ada suara yang dibuat otomatis.
+5. Periksa tiga kandidat kasus di [analisis.json](analisis.json). Pemilihan awal memakai LPIPS mask terbesar untuk setiap metode secara berurutan dengan ID kasus berbeda. Konfirmasikan lewat gambar dan zoom. Tulis sendiri `penyebab`, `perbaikan`, serta penilaian `H1`, `H2`, dan `H3` sesuai brief. Jalankan ulang ekspor dan periksa 14 slide. Master memakai layout PPT kuliah 15 dan aset PDF CPMK4.
+6. Tinjau [hipotesis](HIPOTESIS.md), [logbook](LOGBOOK.md), [deklarasi AI](AI_DECLARATION.md) dan [panduan demo](DEMO.md). Lengkapi pernyataan izin, progres minggu berikutnya, serta deklarasi sebelum pengumpulan. Serahkan tautan Git dan video maksimal 8 menit dengan wajah dan suara, PPTX dan PDF melalui myITS Classroom sebelum **23 Desember 2026 pukul 23.59 WIB**.
 
 ## Referensi
 

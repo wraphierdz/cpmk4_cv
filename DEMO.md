@@ -2,22 +2,23 @@
 
 ## Live demo sekitar 4 menit, dilanjutkan tanya jawab sekitar 6 menit
 
-Siapkan virtual environment, bobot lokal, dan terminal di root repo. Gunakan foto latihan dari hasil eksperimen. Pada asesmen, ganti kedua path dengan file dosen. Tidak ada ketergantungan ke data/raw untuk mode ini.
+Pilih kernel proyek di [notebook CPMK4](CPMK4_5054241044.ipynb). Latih demo dari kernel baru dengan menjalankan hanya sel kode pertama. Pastikan kedua bobot model sudah tersedia sebelum asesmen. Pengaturan awal memakai foto pagar dan mask otomatis. Untuk contoh dengan mask eksternal setelah eksperimen, ubah variabel di awal sel itu.
 
-```powershell
-python download_models.py
-python run_all.py --image "outputs/03_40/Acuan.png" --mask "outputs/03_40/mask.png" --radius 3
-python run_all.py --image "outputs/03_40/Acuan.png" --mask "outputs/03_40/mask.png" --method Telea --radius 9
+```python
+FOTO = r"outputs/03_40/Acuan.png"
+MASK = r"outputs/03_40/mask.png"
+RADIUS = 3
+METODE = "semua"
 ```
 
-1. Sebutkan konvensi mask. Putih atau nilai abu-abu di atas 127 berarti hilang. Bila hitam yang hilang, tambahkan `--invert`. Jika file dosen sudah berlubang, tetap gunakan file itu dan mask-nya. Tidak ada klaim skor tanpa acuan utuh.
+1. Ganti kedua path dengan file dosen. Putih berarti hilang. Bila hitam yang hilang, ubah `BALIK_MASK = True`. Jika file dosen sudah berlubang, tetap gunakan file itu dan mask-nya. Tidak ada klaim skor tanpa acuan utuh.
 2. Buka `grid.png` di path yang dicetak. Tunjukkan masukan, hasil dan zoom. Jelaskan bahwa detail hasil prediksi belum tentu sama dengan kenyataan.
 3. Sebelum mengubah radius, jelaskan prediksi. Radius lebih besar memberi Telea lebih banyak tetangga dan dapat memperhalus variasi lokal serta menambah waktu. Pengaruh sebenarnya perlu dilihat pada input tersebut. Radius ini hanya milik Telea.
-4. Bandingkan dua grid. Gunakan `--device cpu` bila CUDA tidak tersedia. Jangan bandingkan waktu awal demo dengan tabel utama karena demo tidak melakukan pemanasan model.
+4. Coba `RADIUS = 9` dan `METODE = "Telea"`, jalankan sel itu lagi, lalu bandingkan dua grid. Pilihan `PERANGKAT = "auto"` memakai CPU bila CUDA tidak tersedia. Demo tidak melakukan pemanasan model seperti pengukuran utama.
 
 ## Fungsi inti untuk dijelaskan baris demi baris
 
-Buka `square_mask` di `inpainting.py` dan tunjukkan cara kerjanya sambil menjalankan contoh.
+Buka fungsi `square_mask` di sel pertama. Fungsi ini dipakai saat eksperimen pada citra persegi. Untuk memperlihatkannya langsung, jalankan `display(Image.fromarray(square_mask(25)))` di akhir sel. Mode demo menghitung sisi persegi dari luas bingkai asli agar tetap sesuai pada foto potret.
 
 | Langkah | Penjelasan |
 |---|---|
