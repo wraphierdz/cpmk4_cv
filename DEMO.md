@@ -2,7 +2,7 @@
 
 ## Live demo sekitar 4 menit, dilanjutkan tanya jawab sekitar 6 menit
 
-Pilih kernel proyek di [notebook CPMK4](CPMK4_5054241044.ipynb). Latih demo dari kernel baru dengan menjalankan hanya sel kode pertama. Pastikan kedua bobot model sudah tersedia sebelum asesmen. Pengaturan awal memakai foto pagar dan mask otomatis. Untuk contoh dengan mask eksternal setelah eksperimen, ubah variabel di awal sel itu.
+Pilih kernel proyek di [notebook CPMK4](CPMK4_5054241044.ipynb). Latih demo dari kernel baru dengan menjalankan hanya sel kode paling bawah. Pastikan kedua bobot model sudah tersedia sebelum asesmen. Pengaturan awal memakai foto pagar dan mask otomatis. Untuk contoh dengan mask eksternal setelah eksperimen, ubah variabel di awal sel itu.
 
 ```python
 FOTO = r"outputs/03_40/Acuan.png"
@@ -18,7 +18,7 @@ METODE = "semua"
 
 ## Fungsi inti untuk dijelaskan baris demi baris
 
-Buka fungsi `square_mask` di sel pertama. Fungsi ini dipakai saat eksperimen pada citra persegi. Untuk memperlihatkannya langsung, jalankan `display(Image.fromarray(square_mask(25)))` di akhir sel. Mode demo menghitung sisi persegi dari luas bingkai asli agar tetap sesuai pada foto potret.
+Buka fungsi `square_mask` di sel demo paling bawah. Fungsi ini dipakai saat eksperimen pada citra persegi. Untuk memperlihatkannya langsung, jalankan `display(Image.fromarray(square_mask(25)))` di akhir sel. Mode demo menghitung sisi persegi dari luas bingkai asli agar tetap sesuai pada foto potret.
 
 | Langkah | Penjelasan |
 |---|---|
