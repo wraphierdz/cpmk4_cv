@@ -1,0 +1,16 @@
+﻿soal,berkas,foto_id,foto_asli,mask_persen,A,B,C,folder_sumber
+01,soal_01.png,06,field.jpeg,25,Telea,MI-GAN,LaMa,outputs/06_25
+02,soal_02.png,10,tiles.jpeg,10,Telea,LaMa,MI-GAN,outputs/10_10
+03,soal_03.png,15,lemari_flash.jpeg,10,MI-GAN,Telea,LaMa,outputs/15_10
+04,soal_04.png,14,lemari.jpeg,25,MI-GAN,LaMa,Telea,outputs/14_25
+05,soal_05.png,11,window.jpeg,25,Telea,MI-GAN,LaMa,outputs/11_25
+06,soal_06.png,07,plants.jpeg,40,LaMa,MI-GAN,Telea,outputs/07_40
+07,soal_07.png,02,gravel.jpeg,10,MI-GAN,Telea,LaMa,outputs/02_10
+08,soal_08.png,13,desk_flash.jpeg,40,MI-GAN,Telea,LaMa,outputs/13_40
+09,soal_09.png,08,stairs.jpeg,25,LaMa,MI-GAN,Telea,outputs/08_25
+10,soal_10.png,03,fence.jpeg,40,Telea,LaMa,MI-GAN,outputs/03_40
+11,soal_11.png,04,paving.jpeg,10,LaMa,Telea,MI-GAN,outputs/04_10
+12,soal_12.png,05,corridor.jpeg,40,Telea,LaMa,MI-GAN,outputs/05_40
+13,soal_13.png,12,desk.jpeg,25,LaMa,MI-GAN,Telea,outputs/12_25
+14,soal_14.png,01,grass.jpeg,40,LaMa,Telea,MI-GAN,outputs/01_40
+15,soal_15.png,09,table.jpeg,10,MI-GAN,LaMa,Telea,outputs/09_10

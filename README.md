@@ -2,15 +2,15 @@
 
 **Wijdan Razefi Al Hawwari · 5054241044 · EA234503 · ITS**
 
-[Notebook eksperimen dan demo](CPMK4_5054241044.ipynb) · [Notebook evaluasi](EVALUASI_5054241044.ipynb) · [Presentasi](presentasi/CPMK4_5054241044.pptx) · [PDF](presentasi/CPMK4_5054241044.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Panduan video](DEMO.md)
+[Notebook eksperimen dan demo](CPMK4_5054241044.ipynb) · [Presentasi](presentasi/CPMK4_5054241044_evaluasi.pptx) · [PDF](presentasi/CPMK4_5054241044_evaluasi.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Panduan video](DEMO.md)
 
-Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Notebook utama berisi pemeriksaan data, pengunduhan model, eksperimen dan demo. Bagian survei, pengujian, lampiran dan presentasi berada di **EVALUASI_5054241044.ipynb**.
+Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Notebook utama berisi pemeriksaan data, pengunduhan model, eksperimen, tabel hasil, visualisasi, kandidat kasus gagal dan demo. Survei dilakukan melalui Google Form. Presentasi tersedia sebagai PPTX dan PDF di presentasi/.
 
 ## Coba demo dari kernel baru
 
 1. Buka folder repo di VS Code dengan ekstensi Python dan Jupyter. Buka [CPMK4_5054241044.ipynb](CPMK4_5054241044.ipynb) dan pilih interpreter `.venv` sebagai kernel. Untuk instalasi baru, ikuti bagian instalasi di bawah.
 2. Di awal **sel kode paling bawah, Demonstrasi mandiri**, ubah `FOTO` ke path foto JPG, PNG atau HEIC. Biarkan `MASK = None` agar program membuat lubang persegi tengah. Contoh bawaan memakai foto pagar dari repo.
-3. Tekan **Shift + Enter** di sel itu saja. Sel ini bisa dijalankan langsung sesudah *Restart Kernel*. Pengunduhan pertama memerlukan koneksi internet untuk LaMa dan MI-GAN. Telea bisa dicoba tanpa bobot.
+3. Tekan **Shift + Enter** di sel itu saja. Sel ini bisa dijalankan langsung sesudah *Restart Kernel*. Pengunduhan pertama memerlukan koneksi internet untuk LaMa dan MI-GAN. Telea bisa dicoba tanpa weight.
 4. Lihat perbandingan dan zoom di bawah sel. Folder `demo/` menyimpan mask, masukan berlubang, hasil tiap metode dalam ukuran asli dan `grid.png`. Kotak kuning hanya ada di grid. Semua piksel di luar mask dipertahankan.
 
 Contoh pengaturan di awal sel demo
@@ -51,27 +51,27 @@ JupyterLab dapat digunakan sebagai alternatif VS Code. Di macOS atau Linux, guna
 
 ## Reproduksi semua hasil
 
-Jalankan **Run All** pada notebook utama, kemudian notebook evaluasi. Keduanya dapat memakai kernel terpisah. Alternatifnya gunakan dua perintah berikut secara berurutan. Perintah ini memperbarui output notebook di tempat. Jika memakai terminal dengan environment aktif, ganti path interpreter dengan `python`.
+Jalankan satu perintah dari root repo sesuai brief halaman 14.
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 CPMK4_5054241044.ipynb
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 EVALUASI_5054241044.ipynb
+python run_all.py
 ```
 
-Notebook menggantikan skrip terpisah dari versi awal. Brief menyebut perintah `python run_all.py` secara eksplisit. Versi notebook ini memakai perintah nbconvert di atas untuk tujuan reproduksi yang sama.
+Skrip menjalankan notebook utama, memakai Python dari .venv bila tersedia. Salinan notebook yang sudah dijalankan disimpan di outputs/notebooks/. Kode notebook sumber tetap menjadi tempat mengedit logika eksperimen. Jika proses gagal, skrip berhenti dengan status gagal dan menyimpan output sel untuk pemeriksaan. Jalankan kembali perintah yang sama untuk memakai hasil kasus yang sudah selesai dan cocok dengan cache.
+
+Alternatif interaktifnya, jalankan **Run All** pada notebook utama. Unduhan model pertama membutuhkan internet.
 
 - D1 = 4 menentukan Track I, D2 = 4 memberi sisa 1 saat dibagi 3 sehingga dipilih model kedua MI-GAN, dan D3 = 0 menentukan tiga mask persegi. Model melihat salinan citra dengan lubang yang sudah dinolkan.
 - Setelah orientasi EXIF dan pemotongan tengah 512², sisi persegi dihitung dengan `round(512 × √p)` untuk proporsi p. Hasilnya 162, 256, dan 324 px. Nilai luas aktual disertakan di CSV.
 - Seed 1044. Tiap kasus menyimpan hasil dan penanda selesai di `outputs/<ID>_<persen>/`. Jika terputus, jalankan ulang dengan `ULANG = False`. Hanya hasil dengan input, konfigurasi dan checksum keluaran yang sesuai yang digunakan kembali. Atur `ULANG = True` di bagian Data Foto dan Bukti untuk mengambil waktu baru.
 - Metrik PSNR memakai MSE RGB dan rentang 255. SSIM memakai peta per kanal dengan jendela 7 × 7. LPIPS memakai peta SqueezeNet spasial dengan RGB [−1, 1]. Rata-rata dihitung dalam mask dan di seluruh citra. Konteks di luar mask dapat berkontribusi pada jendela dan fitur dekat batas.
 - Setiap foto memiliki bobot sama. Waktu per citra termasuk pemrosesan metode, transfer tensor dan penggabungan hasil setelah pemanasan. Pembacaan file dan evaluasi metrik dikecualikan. Perangkat tercatat di CSV. Waktu dapat bervariasi menurut perangkat dan beban kerja.
-- Sel ekspor di notebook evaluasi menulis ulang PPTX dan PDF di `presentasi/`. Simpan salinan perubahan manual terlebih dahulu. Untuk ekspor PDF gunakan Microsoft PowerPoint desktop pada Windows atau LibreOffice pada sistem lain. Gunakan `EKSPOR_PDF = False` bila hanya membutuhkan PPTX.
 
 ## Data dan status pengumpulan
 
 Sebanyak 15 pasang foto pribadi tersimpan di [data/raw](data/raw/). File bernomor merupakan acuan. File dengan akhiran `_nrp` merupakan bukti pendamping dan hanya dipakai untuk dokumentasi. Lihat [pemetaan berkas](data/pasangan.csv), [kolase](hasil/kolase.jpg) dan [inventaris EXIF](hasil/exif.csv). Semua salinan diperiksa terhadap sumber dengan SHA-256. ID 01 dan 02 berisi rumput dan kerikil. Pagar pada 03 melintasi mask besar. ID 12–15 memuat meja serta lemari dengan lampu ruangan dan flash.
 
-**EXIF dan izin.** Ketiga puluh JPEG yang tersedia saat pengujian tidak memuat EXIF. Waktu foto di CSV dibiarkan kosong. Gunakan file asli dari kamera agar memenuhi ketentuan brief. Saat mengganti berkas, pertahankan pasangan ID, perbarui pemetaan sumber beserta hash, jalankan ulang notebook, dan cocokkan kembali lembar survei. Periksa keterbacaan NRP, tanggal, dan kebenaran lokasi. Konfirmasikan izin orang lain yang terlihat sebelum menyertakan pernyataan izin akhir dan membagikan repo.
+**Pemotretan dan izin.** Foto diambil sendiri menggunakan kamera HP Infinix Note 40. Berkas yang tersedia digunakan untuk eksperimen. Tindak lanjut izin foto tidak diperlukan menurut konfirmasi pengguna.
 
 | Hasil | Isi |
 |---|---|
@@ -79,16 +79,29 @@ Sebanyak 15 pasang foto pribadi tersimpan di [data/raw](data/raw/). File bernomo
 | [Ablation](hasil/ablation.csv), [rerata](hasil/ablation_rerata.csv) dan [grafik](hasil/ablation.png) | 60 pengukuran Telea pada mask 25%, radius 1, 3, 5, 9. Pengukuran radius 3 digunakan kembali. |
 | [Pasangan pencahayaan](hasil/pencahayaan.csv) | Pengamatan tambahan, rekonstruksi dinilai terhadap acuan dengan pencahayaan yang sama |
 | [Lampiran](hasil/perbandingan.pdf) | 45 kombinasi foto dan mask, grid, zoom serta metrik mask |
-| `outputs/` | PNG lengkap, cache, formulir, kunci pilihan dan rekap suara lokal |
+| `outputs/` | PNG lengkap, grid dan cache eksperimen |
 
-## Survei dan penyelesaian slide
+## Kandidat kasus gagal dan hipotesis
 
-1. Gunakan minimal lima responden berbeda. Berikan satu file HTML berbeda dari `outputs/survei/` kepada masing-masing responden. File dapat dibuka offline di browser desktop. Jangan berikan `kunci.json`.
-2. Setiap responden memilih satu hasil paling realistis untuk setiap soal. Urutan soal dan hasil diacak per ID. Terdapat 15 soal, masing-masing lima untuk setiap rasio. Minta responden menekan **Simpan jawaban CSV** di akhir.
-3. Simpan CSV anonim di `data/suara/`. Di notebook evaluasi, jalankan kembali sel **Rekap suara** dan sel ekspor pada kernel yang sama, atau jalankan seluruh notebook evaluasi. Lima responden lengkap memberi 75 pilihan. Duplikasi ID, versi gambar berbeda dan jawaban tidak lengkap akan ditolak.
-4. Simpan kunci dan CSV yang sesuai sebelum mengubah gambar. Jangan mencampur pilihan dari versi survei berbeda. Tidak ada suara yang dibuat otomatis.
-5. Periksa tiga kandidat kasus di [analisis.json](analisis.json). Pemilihan awal memakai LPIPS mask terbesar untuk setiap metode secara berurutan dengan ID kasus berbeda. Konfirmasikan lewat gambar dan zoom. Tulis sendiri `penyebab`, `perbaikan`, serta penilaian `H1`, `H2`, dan `H3` sesuai brief. Jalankan ulang ekspor dan periksa 14 slide. Master memakai layout PPT kuliah 15 dan aset PDF CPMK4.
-6. Tinjau [hipotesis](HIPOTESIS.md), [logbook](LOGBOOK.md), [deklarasi AI](AI_DECLARATION.md) dan [panduan demo](DEMO.md). Lengkapi pernyataan izin, progres minggu berikutnya, serta deklarasi sebelum pengumpulan. Serahkan tautan Git dan video maksimal 8 menit dengan wajah dan suara, PPTX dan PDF melalui myITS Classroom sebelum **23 Desember 2026 pukul 23.59 WIB**.
+Notebook menampilkan grafik PSNR, SSIM dan LPIPS pada wilayah mask serta seluruh citra, berikut interpretasinya. Gambar grafik tersedia di [hasil/evaluasi_metrik.png](hasil/evaluasi_metrik.png).
+
+Bagian **Tiga kasus dengan metrik terburuk** memilih PSNR minimum, SSIM minimum, dan LPIPS maksimum pada wilayah mask dari seluruh 135 rekonstruksi utama. Notebook menampilkan identitas foto, metode, ukuran mask, gambar/zoom, serta selisih nilai terhadap rata-rata global (135 hasil) dan kelompok metode-mask yang sama (15 foto). Bukti angka tersimpan di [hasil/kasus_terburuk.csv](hasil/kasus_terburuk.csv). Penyebab dan usulan perbaikan hanya ada di presentasi. Tidak ada ketergantungan analisis.json.
+
+Slide 10 memuat draf keputusan dan alasan untuk tiga bagian hipotesis pada HIPOTESIS.md. Slide 11–12 memuat draf analisis kasus gagal. Semua merupakan bahan pertimbangan AI untuk ditinjau dan ditulis ulang mahasiswa sesuai brief halaman 16; HIPOTESIS.md tidak diubah.
+
+## Survei Google Form
+
+Survei menanyakan hasil inpainting mana yang paling realistis. Brief halaman 14 meminta sedikitnya lima responden, urutan diacak, dan jumlah suara dilaporkan. Buat soal dengan tiga gambar hasil metode yang diberi label A/B/C, lalu simpan pemetaan label ke metode untuk tiap soal. Mengacak urutan soal saja belum mengacak posisi ketiga metode.
+
+Hasil Google Form tersedia di survei/hasil/Hasil_Survey_Inpainting.csv. Sepuluh respons lengkap menghasilkan 150 pilihan. Berdasarkan kunci nomor soal, LaMa mendapat 93 suara (62,0%), MI-GAN 56 (37,3%), dan Telea 1 (0,7%). Rekap ini mengasumsikan urutan gambar Google Form sesuai kunci pemetaan. Setiap baris dianggap satu responden.
+
+Bagian **Hasil survei Google Form** pada notebook menampilkan tabel, grafik total suara, serta grafik batang bertumpuk per soal dan per rasio mask. Grafik disematkan sebagai PNG agar terlihat tanpa dukungan backend interaktif. Data terpetakan tersimpan di survei/hasil/jawaban_terpetakan.csv. Foto acuan terlihat pada soal, sehingga pilihan dapat dipengaruhi kemiripan hasil dengan acuan. Respons berulang dari orang yang sama bukan pengamatan independen. Foto tiap rasio berbeda, sehingga grafik tidak mengisolasi pengaruh ukuran mask saja. Tidak ada pemilihan kasus gagal berdasarkan survei.
+
+## Presentasi dan pengumpulan
+
+PPTX dan PDF jadi tersedia di presentasi/. Slide survei sudah diperbarui. Grafik, draf perbandingan hipotesis dan kasus gagal sudah ditambahkan; penilaian akhir mahasiswa masih diperlukan. Versi terbaru memakai akhiran _evaluasi karena file PPT lama sedang terkunci saat pembaruan. Lihat [daftar yang belum selesai](BELUM_SELESAI.md). Notebook tidak membuat ulang presentasi. Lampiran hasil/perbandingan.pdf juga tersedia sebagai berkas jadi. Tabel eksperimen dan PNG sumber dapat dibuat ulang melalui python run_all.py.
+
+Tinjau logbook, deklarasi AI dan panduan DEMO.md. Kumpulkan tautan Git, video maksimal 8 menit dengan wajah dan suara, PPTX serta PDF melalui myITS Classroom sebelum **23 Desember 2026 pukul 23.59 WIB**.
 
 ## Referensi
 
