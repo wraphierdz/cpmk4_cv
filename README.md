@@ -2,9 +2,9 @@
 
 **Wijdan Razefi Al Hawwari · 5054241044 · EA234503 · ITS**
 
-[Notebook eksperimen dan demo](CPMK4_5054241044.ipynb) · [Presentasi](presentasi/CPMK4_5054241044_evaluasi.pptx) · [PDF](presentasi/CPMK4_5054241044_evaluasi.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Panduan video](DEMO.md)
+[Notebook](CPMK4_5054241044.ipynb) · [Presentasi](laporan/CPMK4_5054241044.pptx) · [PDF](laporan\Laporan_CPMK4_5054241044.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Video](https://drive.google.com/file/d/1oSE9xnj3efUykSjDbrut6Q2feXieu-5D/view?usp=sharing)
 
-Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Notebook utama berisi pemeriksaan data, pengunduhan model, eksperimen, tabel hasil, visualisasi, kandidat kasus gagal dan demo. Survei dilakukan melalui Google Form. Presentasi tersedia sebagai PPTX dan PDF di presentasi/.
+Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Notebook utama berisi pemeriksaan data, pengunduhan model, eksperimen, tabel hasil, visualisasi, hasil metrik terendah, dan demonstrasi. Survei dilakukan melalui Google Form. Presentasi tersedia sebagai PPTX dan PDF di laporan/.
 
 ## Coba demo dari kernel baru
 
@@ -99,13 +99,10 @@ Bagian **Hasil survei Google Form** pada notebook menampilkan tabel, grafik tota
 
 ## Presentasi dan pengumpulan
 
-PPTX dan PDF jadi tersedia di presentasi/. Slide survei sudah diperbarui. Grafik, draf perbandingan hipotesis dan kasus gagal sudah ditambahkan; penilaian akhir mahasiswa masih diperlukan. Versi terbaru memakai akhiran _evaluasi karena file PPT lama sedang terkunci saat pembaruan. Lihat [daftar yang belum selesai](BELUM_SELESAI.md). Notebook tidak membuat ulang presentasi. Lampiran hasil/perbandingan.pdf juga tersedia sebagai berkas jadi. Tabel eksperimen dan PNG sumber dapat dibuat ulang melalui python run_all.py.
-
-Tinjau logbook, deklarasi AI dan panduan DEMO.md. Kumpulkan tautan Git, video maksimal 8 menit dengan wajah dan suara, PPTX serta PDF melalui myITS Classroom sebelum **23 Desember 2026 pukul 23.59 WIB**.
+PPTX dan PDF jadi tersedia di `laporan/`. Lampiran `hasil/perbandingan.pdf` juga tersedia. Tabel eksperimen dan PNG sumber dapat dibuat ulang melalui python run_all.py.
 
 ## Referensi
 
-- Anny Yuniarti, EA234503 Visi Komputer, *Tugas CPMK 4* dan *Image Inpainting*, pertemuan 15.
 - Telea (2004), [An Image Inpainting Technique Based on the Fast Marching Method](https://doi.org/10.1080/10867651.2004.10487596).
 - Suvorov dkk. (2022), [LaMa](https://arxiv.org/abs/2109.07161) dan [implementasi resmi](https://github.com/advimman/lama).
 - Sargsyan dkk. (2023), [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) dan [paper ICCV](https://openaccess.thecvf.com/content/ICCV2023/papers/Sargsyan_MI-GAN_A_Simple_Baseline_for_Image_Inpainting_on_Mobile_Devices_ICCV_2023_paper.pdf).
