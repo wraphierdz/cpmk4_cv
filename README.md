@@ -2,7 +2,7 @@
 
 **Wijdan Razefi Al Hawwari · 5054241044 · EA234503 · ITS**
 
-[Notebook](CPMK4_5054241044.ipynb) · [Presentasi](laporan/CPMK4_5054241044.pptx) · [PDF](laporan\Laporan_CPMK4_5054241044.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Video](https://drive.google.com/file/d/1oSE9xnj3efUykSjDbrut6Q2feXieu-5D/view?usp=sharing)
+[GitHub](https://github.com/wraphierdz/cpmk4_cv) · [Notebook](CPMK4_5054241044.ipynb) · [Presentasi](laporan/CPMK4_5054241044.pptx) · [PDF](laporan\Laporan_CPMK4_5054241044.pdf) · [Lampiran visual](hasil/perbandingan.pdf) · [Video](https://drive.google.com/file/d/1oSE9xnj3efUykSjDbrut6Q2feXieu-5D/view?usp=sharing)
 
 Eksperimen mengukur kemampuan Telea, LaMa dan MI-GAN memulihkan piksel foto personal yang sengaja ditutup. Notebook utama berisi pemeriksaan data, pengunduhan model, eksperimen, tabel hasil, visualisasi, hasil metrik terendah, dan demonstrasi. Survei dilakukan melalui Google Form. Presentasi tersedia sebagai PPTX dan PDF di laporan/.
 
